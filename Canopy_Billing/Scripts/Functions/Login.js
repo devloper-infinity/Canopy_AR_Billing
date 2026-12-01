@@ -58,3 +58,22 @@ function login_submit() {
 
     return false;
 }
+
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.defaultPrevented) {
+        return;
+    }
+
+    var target = event.target;
+    if (!target || target.tagName === "TEXTAREA") {
+        return;
+    }
+
+    var form = document.getElementById("form1");
+    if (!form || !form.contains(target)) {
+        return;
+    }
+
+    event.preventDefault();
+    login_submit();
+});
