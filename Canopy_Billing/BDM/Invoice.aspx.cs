@@ -57,41 +57,49 @@ namespace Vendor_Portal.BDM
         public static object GetBillingData()
         {
             List<object> list = new List<object>();
+            DataSet billingData = new DataSet();
 
-            string conStr = SQLHelper.ConnectionString2;
-
-            using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlConnection con = new SqlConnection(SQLHelper.ConnectionString2))
+            using (SqlCommand cmd = new SqlCommand("dbo.usp_RLInvoice_GetBillingData", con))
+            using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
             {
-                string query = @"SELECT 
-                       InvoiceID, OurClient, Recipient, TradeName, InvoiceDate, Document, TM, DocuSign,
-                        DocumentDate, ExecutedDate, LoanCount,
-                        CASE
-                            WHEN ISNULL(Cost, 0) = 0
-                                 AND TRY_CONVERT(decimal(18,4), LoanCount) <> 0
-                            THEN Floor(ExpectedBilling / TRY_CONVERT(decimal(18,4), LoanCount))
-                            ELSE Cost
-                        END AS Cost,
-                        ExpectedBilling,
-                        BillingEntity, ContactPerson, SubmittedForInvoice, InvoiceIssued, Notes,FilePath, isVerify, VerifyRemark, VerifiedOn,
-                        CostingRateID, BillingMethod, HoursWorked, MinimumAmount, MaximumCap, BaseAmount,
-                        MinimumApplied, CapApplied,
-                        CASE WHEN Document IN ('Reliance Letter','Both') THEN ISNULL(detail.RLCount,CASE WHEN Document='Reliance Letter' THEN TRY_CONVERT(decimal(18,2),LoanCount) END) END RLCount,
-                        CASE WHEN Document IN ('Reliance Letter','Both') THEN ISNULL(detail.RLRate,CASE WHEN Document='Reliance Letter' THEN Cost END) END RLRate,
-                        CASE WHEN Document IN ('Securitization','Both') THEN CASE WHEN BillingMethod='Hourly' THEN HoursWorked ELSE TRY_CONVERT(decimal(18,2),LoanCount) END END SecQuantity,
-                        CASE WHEN Document IN ('Securitization','Both') THEN CASE WHEN BillingMethod='Hourly' THEN 'Hours' ELSE 'Files' END END SecQuantityType,
-                        CASE WHEN Document IN ('Securitization','Both') THEN Cost END SecRate
-                        FROM RLinvoice r
-                        OUTER APPLY (SELECT SUM(Quantity) RLCount,MAX(Rate) RLRate FROM RLInvoiceCostingDetail d WHERE d.InvoiceID=r.InvoiceID) detail";
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 60;
+                adapter.Fill(billingData);
+            }
 
-                using (SqlCommand cmd = new SqlCommand(query, con))
+            Dictionary<int, List<object>> detailsByInvoice = new Dictionary<int, List<object>>();
+            if (billingData.Tables.Count > 1)
+            {
+                foreach (DataRow detail in billingData.Tables[1].Rows)
                 {
-                    con.Open();
-                    SqlDataReader dr = cmd.ExecuteReader();
-
-                    while (dr.Read())
+                    int invoiceId = Convert.ToInt32(detail["InvoiceID"]);
+                    List<object> details;
+                    if (!detailsByInvoice.TryGetValue(invoiceId, out details))
                     {
-                        list.Add(new
-                        {
+                        details = new List<object>();
+                        detailsByInvoice[invoiceId] = details;
+                    }
+                    details.Add(new
+                    {
+                        InvoiceDetailID = Convert.ToInt32(detail["InvoiceDetailID"]),
+                        CostingDetailID = detail["CostingDetailID"] == DBNull.Value ? 0 : Convert.ToInt32(detail["CostingDetailID"]),
+                        ProductType = Convert.ToString(detail["BillingDescription"]),
+                        Quantity = Convert.ToDecimal(detail["Quantity"]),
+                        Rate = Convert.ToDecimal(detail["Rate"]),
+                        Amount = Convert.ToDecimal(detail["Amount"])
+                    });
+                }
+            }
+
+            if (billingData.Tables.Count == 0) return list;
+            foreach (DataRow dr in billingData.Tables[0].Rows)
+            {
+                int invoiceId = Convert.ToInt32(dr["InvoiceID"]);
+                List<object> productDetails;
+                if (!detailsByInvoice.TryGetValue(invoiceId, out productDetails)) productDetails = new List<object>();
+                list.Add(new
+                {
                             InvoiceID = dr["InvoiceID"].ToString(),
                             OurClient = dr["OurClient"].ToString(),
                             Recipient = dr["Recipient"].ToString(),
@@ -127,10 +135,8 @@ namespace Vendor_Portal.BDM
                             ,SecQuantity = dr["SecQuantity"].ToString()
                             ,SecQuantityType = dr["SecQuantityType"].ToString()
                             ,SecRate = dr["SecRate"].ToString()
-                            ,ProductDetails = GetInvoiceCostingDetails(Convert.ToInt32(dr["InvoiceID"]))
-                        }); ;
-                    }
-                }
+                            ,ProductDetails = productDetails
+                });
             }
 
             return list;

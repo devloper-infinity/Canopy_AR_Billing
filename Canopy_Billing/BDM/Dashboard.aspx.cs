@@ -22,9 +22,9 @@ namespace Vendor_Portal.BDM
         protected void Page_Load(object sender, EventArgs e)
         {
             if (int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 9978 || int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 9977 ||
-               int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 9976 || int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 8967
+               int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 8967
                 || int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 10332
-                 || int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 10333
+                 
                   || int.Parse(HttpContext.Current.User.Identity.Name.ToString()) == 10334)
             {
                 dvmain.Style.Add("display", "none");

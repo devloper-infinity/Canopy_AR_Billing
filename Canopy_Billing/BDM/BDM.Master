@@ -40,7 +40,7 @@
                 <asp:ScriptReference Path="~/Scripts/Functions/MergedBilling.js" />
                 <asp:ScriptReference Path="~/Scripts/Functions/Canopy.js" />
                 <asp:ScriptReference Path="~/Scripts/Functions/CanopyBillingReport.js" />
-                <asp:ScriptReference Path="~/Scripts/Functions/RLInvoice.js" />
+                <asp:ScriptReference Path="~/Scripts/Functions/RLInvoice.js?v=20261208.1" />
                 <asp:ScriptReference Path="~/Scripts/Functions/clientmaster.js" />
                 <asp:ScriptReference Path="~/Scripts/Functions/BillToMaster.js" />
                 <asp:ScriptReference Path="~/Scripts/Functions/ImportBilling.js" />

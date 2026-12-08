@@ -14,6 +14,7 @@ function rlInvoiceActions(row, allowSend) {
 
 function bindRlInvoicesToBill() {
     $('#rlInvoicesToBillTable').DataTable({
+        dom:'Btfp',
         destroy: true, scrollX: true,
         ajax: { url: 'Yettobebilled.aspx/GetRlInvoices', type: 'POST', contentType: 'application/json; charset=utf-8', dataSrc: function (r) { return JSON.parse(r.d); } },
         columns: [

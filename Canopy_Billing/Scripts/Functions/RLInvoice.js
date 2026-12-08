@@ -427,9 +427,9 @@ function rladdinvoice_bindBillingTable() {
                     return actions;
                 }
             },
-            { data: "BillingEntity" },
-            { data: "TradeName" },
-            { data: "InvoiceDate" },
+            { data: "BillingEntity", name: "billingEntity" },
+            { data: "TradeName", name: "tradeName" },
+            { data: "InvoiceDate", name: "invoiceDate" },
             { data: "RLCount", defaultContent: "" },
             { data: "RLRate", defaultContent: "" },
             { data: null, render: function (d, t, row) { return row.SecQuantity ? row.SecQuantity + ' ' + row.SecQuantityType : ''; } },
@@ -450,24 +450,27 @@ function rladdinvoice_bindBillingTable() {
             var api = this.api();
 
             // Billing Entity Dropdown
-            var billingColumn = api.column(14);
+            var billingColumn = api.column('billingEntity:name');
 
+            $('#billingFilter').find('option:not(:first)').remove();
             billingColumn.data().unique().sort().each(function (d) {
-                $('#billingFilter').append(`<option value="${d}">${d}</option>`);
+                if (d) $('#billingFilter').append($('<option></option>').val(d).text(d));
             });
         }
     });
     let startDate = null;
     let endDate = null;
 
-    $('#dateRange').daterangepicker({
-        autoUpdateInput: false,
-        locale: {
-            cancelLabel: 'Clear'
-        }
-    });
+    if (!$('#dateRange').data('daterangepicker')) {
+        $('#dateRange').daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: 'Clear'
+            }
+        });
+    }
 
-    $('#dateRange').on('apply.daterangepicker', function (ev, picker) {
+    $('#dateRange').off('.rlInvoiceDate').on('apply.daterangepicker.rlInvoiceDate', function (ev, picker) {
 
         startDate = picker.startDate.clone();
         endDate = picker.endDate.clone();
@@ -483,19 +486,28 @@ function rladdinvoice_bindBillingTable() {
         $('#rladdinvoice_billingTable').DataTable().draw();
     });
 
-    $('#dateRange').on('cancel.daterangepicker', function () {
+    $('#dateRange').on('cancel.daterangepicker.rlInvoiceDate', function () {
         $(this).val('');
         startDate = null;
         endDate = null;
         $('#rladdinvoice_billingTable').DataTable().draw();
     });
 
-    $.fn.dataTable.ext.search.push(function (settings, data) {
+    if (window.rlInvoiceDateFilter) {
+        var oldFilterIndex = $.fn.dataTable.ext.search.indexOf(window.rlInvoiceDateFilter);
+        if (oldFilterIndex !== -1) $.fn.dataTable.ext.search.splice(oldFilterIndex, 1);
+    }
+    window.rlInvoiceDateFilter = function (settings, data) {
+
+        if (settings.nTable.id !== 'rladdinvoice_billingTable') return true;
 
         // If no date selected ? show all
         if (!startDate && !endDate) return true;
 
-        var invoiceDate = data[5]; // your InvoiceDate column
+        var invoiceDateIndex = settings.aoColumns.findIndex(function (column) {
+            return column.sName === 'invoiceDate';
+        });
+        var invoiceDate = invoiceDateIndex >= 0 ? data[invoiceDateIndex] : null;
 
         if (!invoiceDate) return true;
 
@@ -525,15 +537,16 @@ function rladdinvoice_bindBillingTable() {
         }
 
         return false;
-    });
+    };
+    $.fn.dataTable.ext.search.push(window.rlInvoiceDateFilter);
 
-    $('#tradeFilter').on('keyup', function () {
-        $('#rladdinvoice_billingTable').DataTable().column(4).search(this.value).draw();
+    $('#tradeFilter').off('keyup.rlInvoice').on('keyup.rlInvoice', function () {
+        $('#rladdinvoice_billingTable').DataTable().column('tradeName:name').search(this.value).draw();
     });
-    $('#billingFilter').on('change', function () {
-        $('#rladdinvoice_billingTable').DataTable().column(14).search(this.value).draw();
+    $('#billingFilter').off('change.rlInvoice').on('change.rlInvoice', function () {
+        $('#rladdinvoice_billingTable').DataTable().column('billingEntity:name').search(this.value).draw();
     });
-    $('#clearFilters').on('click', function () {
+    $('#clearFilters').off('click.rlInvoice').on('click.rlInvoice', function () {
 
         $('#tradeFilter').val('');
         $('#billingFilter').val('');

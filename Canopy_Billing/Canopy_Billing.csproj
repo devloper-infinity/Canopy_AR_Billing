@@ -3459,6 +3459,7 @@
     <Content Include="BDM\RLInvoiceImportTemplate.ashx" />
     <Content Include="Database\RLInvoiceSentToClient.sql" />
     <Content Include="Database\RLInvoiceEnhancements.sql" />
+    <Content Include="Database\RLInvoiceBillingData.sql" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

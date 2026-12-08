@@ -52,7 +52,7 @@ namespace Vendor_Portal.BDM
                 cosperrecord.Style.Add("display", "none");
                 //billingheader.Style.Add("display", "none");
                 mergebilling.Style.Add("display", "none");
-                billings.Style.Add("display", "none");
+                billings.Style.Add("display", "");
             }
 
         }

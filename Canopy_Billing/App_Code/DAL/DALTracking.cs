@@ -1344,6 +1344,7 @@ namespace Vendor_Portal.App_Code.DAL
         public DataTable GetClientwiseDashboard_ERPData()
         {
             SqlCommand cmd = SQLHelper.GetCommand(System.Data.CommandType.StoredProcedure, "[usp_getClientwiseDashBoard_ERPData]");
+            SQLHelper.AddParamToSQLCmd(cmd, "@EmployeeID", System.Data.SqlDbType.BigInt, 0, System.Data.ParameterDirection.Input, int.Parse(HttpContext.Current.User.Identity.Name.ToString()));
             DataTable dt = SQLHelper.ExecuteDataTableCmd_billing(cmd);
             return dt;
         }
