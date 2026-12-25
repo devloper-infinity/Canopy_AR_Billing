@@ -144,6 +144,7 @@
                                 <thead>
                                     <tr>
                                         <th>Actions</th>
+                                        <th>InvoiceNo</th>
                                         <th>Billing Entity</th>
                                         <th>Trade Name</th>
                                         <th>Invoice Date</th>
